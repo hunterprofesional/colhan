@@ -1,0 +1,80 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ÇÖLHAN – Kum Krallığı</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.4 Georgia,serif;background:radial-gradient(circle at 50% 0,#3b2a1a,#17110c 70%);color:#f3e6c8;min-height:100vh}
+.logo{display:flex;align-items:center;gap:12px;justify-content:center}.logo b{font-size:38px;letter-spacing:5px;background:linear-gradient(#fff3b0,#e0a52c 55%,#8a5a12);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 6px #e0a52c55)}
+.card{background:#2a1f17;border:1px solid #5a4630;border-radius:10px;padding:14px}
+input,button,select{font:inherit;padding:9px 12px;border-radius:8px;border:1px solid #5a4630;background:#17110c;color:inherit;min-width:0}
+button{background:linear-gradient(#e8b43c,#a8741a);color:#241808;font-weight:700;cursor:pointer;border:0}button.g{background:#3a2c20;color:#f3e6c8;border:1px solid #5a4630;font-weight:400}button.on{outline:2px solid #e8b43c}
+button:focus-visible,input:focus-visible{outline:2px solid #fff3b0}
+#login{max-width:340px;margin:8vh auto;display:grid;gap:10px;text-align:center}#lm,#amsg{color:#ff9a7a;min-height:1.2em}
+#game{display:none;grid-template-columns:auto 320px;gap:14px;padding:14px;max-width:960px;margin:auto;justify-content:center}
+@media(max-width:860px){#game{grid-template-columns:1fr}}
+canvas{max-width:100%;border-radius:6px;display:block;cursor:crosshair}.side{display:grid;gap:10px;align-content:start}.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#chat,#achat{height:150px;overflow:auto;background:#17110c;border-radius:6px;padding:6px;margin-bottom:6px}small{color:#b9a47d}
+#toast{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#e8b43c;color:#241808;padding:8px 14px;border-radius:8px;display:none}
+#adm{display:none;position:fixed;inset:0;background:#17110c;overflow:auto;padding:16px}#adm .w{max-width:760px;margin:auto;display:grid;gap:12px}
+table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #3a2c20;text-align:left}
+</style></head><body>
+<div id="login" class="card">
+ <div class="logo"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#e0a52c"/><stop offset="1" stop-color="#8a5a12"/></linearGradient></defs><path d="M32 3 58 12v20c0 16-12 25-26 30C18 57 6 48 6 32V12z" fill="#2a1f17" stroke="url(#gg)" stroke-width="3"/><path d="M18 40V26l7 6 7-10 7 10 7-6v14z" fill="url(#gg)"/><circle cx="32" cy="49" r="3.5" fill="#4fb3ff"/></svg><b>ÇÖLHAN</b></div>
+ <small>Kum krallığını kur, petrol ve su topla, komşunu yağmala.</small>
+ <input id="u" placeholder="Kullanıcı adı" autocomplete="username"><input id="p" type="password" placeholder="Şifre" autocomplete="current-password">
+ <button onclick="auth('login')">Giriş yap</button><button class="g" onclick="auth('register')">Hesap oluştur</button>
+ <div id="lm"></div><a href="#" onclick="openAdm();return false" style="color:#8a7658;font-size:12px">Yönetim paneli</a>
+</div>
+<div id="game">
+ <div class="card"><canvas id="cv" width="480" height="480"></canvas></div>
+ <div class="side">
+  <div class="card"><div id="res"></div><div class="row" id="pb"></div></div>
+  <div class="card"><b>Karakterin</b><div class="row" id="av"></div></div>
+  <div class="card"><b>Aynı ağdaki oyuncular</b><div class="row" id="nb"></div></div>
+  <div class="card"><b>Ağ sohbeti</b><div id="chat"></div><div class="row" style="margin:0"><input id="ci" placeholder="Mesaj yaz" style="flex:1"><button onclick="say()">Gönder</button></div></div>
+ </div>
+</div>
+<div id="adm"><div class="w">
+ <div class="logo"><b style="font-size:26px">Yönetim</b></div>
+ <div id="alog" class="card" style="display:grid;gap:8px;max-width:320px;margin:auto"><input id="an" placeholder="Kullanıcı adı"><input id="ap" type="password" placeholder="Şifre"><button onclick="aLogin()">Giriş yap</button><div id="amsg"></div><button class="g" onclick="$('#adm').style.display='none'">Kapat</button></div>
+ <div id="apan" style="display:none;gap:12px">
+  <div class="card"><b>Oyuncular</b> <small id="arank"></small><table><thead><tr><th>Ad</th><th>Altın/Petrol/Su</th><th></th><th></th></tr></thead><tbody id="au"></tbody></table></div>
+  <div class="card" id="addf"><b>Yönetici ekle</b><div class="row"><input id="xn" placeholder="Kullanıcı adı"><input id="xp" placeholder="Şifre"><select id="xr"><option value="alt">Alt yönetim</option><option value="orta">Orta yönetim</option><option value="ust">Üst yönetim</option></select><button onclick="addAdm()">Ekle</button></div><div id="aa" class="row"></div></div>
+  <div class="card"><b>Yönetici sohbeti</b><div id="achat"></div><div class="row" style="margin:0"><input id="aci" placeholder="Mesaj" style="flex:1"><button onclick="asay()">Gönder</button></div></div>
+  <button class="g" onclick="location.reload()">Çıkış</button>
+ </div></div></div>
+<div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const B={hall:'🏰',mine:'⛏️',pump:'🛢️',well:'💧',barracks:'⚔️'},P={mine:'⛏️ Maden 100💰',pump:'🛢️ Petrol 150💰',well:'💧 Kuyu 100💰',barracks:'⚔️ Kışla 200💰 50💧'},U={soldier:'🗡️ Asker',worker:'👷 İşçi'};
+let T=localStorage.t,S,sel,AT,tm;
+const api=async(u,b)=>{const r=await fetch('/api/'+u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}),j=await r.json();if(!r.ok)throw j.err||'Hata';return j};
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tm);tm=setTimeout(()=>t.style.display='none',2600)}
+const g=(d,x={})=>api('play',{do:d,token:T,...x}).then(j=>{S=j;draw();ui();if(j.note)toast(j.note)}).catch(e=>{if(e==='oturum'){delete localStorage.t;location.reload()}else toast(e)});
+function auth(d){api('play',{do:d,name:$('#u').value,pass:$('#p').value}).then(j=>{T=j.token;localStorage.t=T;start()}).catch(e=>$('#lm').textContent=e)}
+function start(){$('#login').style.display='none';$('#game').style.display='grid';
+ $('#pb').innerHTML=Object.entries(P).map(([k,v])=>`<button class="g" data-b="${k}">${v}</button>`).join('')+Object.entries(U).map(([k,v])=>`<button class="g" data-t="${k}">${v}</button>`).join('');
+ $('#av').innerHTML=['🧙','🤴','👸','🧝','🧛','🥷','🤖','🦸'].map(e=>`<button class="g" data-e="${e}">${e}</button>`).join('')+'<input type="color" id="ac" value="#e0b84c" style="padding:2px;width:44px">';
+ g('state');setInterval(()=>g('state'),3000)}
+$('#pb').onclick=e=>{const d=e.target.dataset;if(d.b){sel=d.b;document.querySelectorAll('[data-b]').forEach(x=>x.classList.toggle('on',x===e.target));toast('Haritada bir kareye tıkla')}if(d.t)g('train',{t:d.t})};
+$('#av').onclick=e=>e.target.dataset.e&&g('avatar',{e:e.target.dataset.e,c:$('#ac').value});
+$('#nb').onclick=e=>e.target.dataset.n&&g('raid',{target:e.target.dataset.n});
+$('#cv').onclick=e=>{if(!sel)return toast('Önce bir yapı seç');const r=e.target.getBoundingClientRect(),k=480/r.width;g('build',{t:sel,x:Math.floor((e.clientX-r.left)*k/48),y:Math.floor((e.clientY-r.top)*k/48)})};
+function say(){const t=$('#ci').value.trim();if(t){$('#ci').value='';g('chat',{text:t})}}
+$('#ci').onkeydown=e=>e.key==='Enter'&&say();
+function draw(){const x=$('#cv').getContext('2d');for(let i=0;i<10;i++)for(let j=0;j<10;j++){x.fillStyle=(i+j)%2?'#d8b76a':'#cfab5c';x.fillRect(i*48,j*48,48,48)}x.font='32px serif';x.textAlign='center';x.textBaseline='middle';S.me.b.forEach(b=>x.fillText(B[b.t],b.x*48+24,b.y*48+26))}
+function ui(){const m=S.me,r=m.res;$('#res').innerHTML=`💰 ${~~r.gold} &nbsp; 🛢️ ${~~r.oil} &nbsp; 💧 ${~~r.water}<br><small>${m.av.e} ${esc(m.name)} — 🗡️ ${m.units.soldier} asker, 👷 ${m.units.worker} işçi</small>`;
+ $('#nb').innerHTML=S.nb.length?S.nb.map(n=>`<button class="g" data-n="${esc(n.n)}">${n.e} ${esc(n.n)}: yağmala</button>`).join(''):'<small>Şu an aynı ağda başka oyuncu yok.</small>';
+ const c=$('#chat'),bot=c.scrollTop+c.clientHeight>=c.scrollHeight-5;c.innerHTML=S.chat.map(x=>`<div>${x.e} <b>${esc(x.n)}:</b> ${esc(x.m)}</div>`).join('');if(bot)c.scrollTop=c.scrollHeight}
+/* yönetim */
+const ad=(d,x={})=>api('admin',{do:d,token:AT,...x});
+function openAdm(){$('#adm').style.display='block'}
+async function aLogin(){try{const j=await api('admin',{do:'login',name:$('#an').value,pass:$('#ap').value});AT=j.token;$('#alog').style.display='none';$('#apan').style.display='grid';aLoad();setInterval(aChat,3000)}catch(e){$('#amsg').textContent=e}}
+async function aLoad(){try{const j=await ad('users');$('#arank').textContent='(rütbe: '+j.rank+' yönetim)';
+ $('#au').innerHTML=j.users.map(u=>`<tr><td>${esc(u.n)}</td><td>${~~u.res.gold} / ${~~u.res.oil} / ${~~u.res.water}</td><td>${u.ban?'🚫':''}${u.mute?'🔇':''}</td><td><button class="g" data-d="${u.ban?'unban':'ban'}" data-n="${esc(u.n)}">${u.ban?'Banı kaldır':'Banla'}</button> <button class="g" data-d="mute" data-n="${esc(u.n)}">Sustur</button> <button class="g" data-d="res" data-n="${esc(u.n)}">Kaynak</button></td></tr>`).join('');
+ $('#addf').style.display=j.admins?'block':'none';if(j.admins)$('#aa').innerHTML=j.admins.map(a=>`<button class="g" data-x="${esc(a.n)}">${esc(a.n)} (${a.rank}) ✕</button>`).join('')}catch(e){alert(e)}}
+$('#au').onclick=async e=>{const d=e.target.dataset.d,n=e.target.dataset.n;if(!d)return;let x={};if(d==='ban')x.reason=prompt('Ban sebebi?')||'';if(d==='res'){const v=prompt('Altın,petrol,su (virgülle ayır)');if(!v)return;const[a,b,c]=v.split(',');x={gold:a,oil:b,water:c}}try{await ad(d,{name:n,...x});aLoad()}catch(er){alert(er)}};
+$('#aa').onclick=async e=>{if(e.target.dataset.x){try{await ad('deladmin',{name:e.target.dataset.x});aLoad()}catch(er){alert(er)}}};
+async function addAdm(){try{await ad('addadmin',{name:$('#xn').value,pass:$('#xp').value,rank:$('#xr').value});aLoad()}catch(e){alert(e)}}
+async function aChat(t){try{const j=await ad('chat',t?{text:t}:{});$('#achat').innerHTML=j.chat.map(x=>`<div><b>${esc(x.n)}</b> <small>${x.r||''}</small>: ${esc(x.m)}</div>`).join('')}catch(e){}}
+function asay(){const t=$('#aci').value.trim();if(t){$('#aci').value='';aChat(t)}}
+if(T)start();
+</script></body></html>
